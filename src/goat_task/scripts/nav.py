@@ -1,6 +1,7 @@
 
 #!/usr/bin/env python3
 
+from launch.actions import reset_launch_configurations
 import rclpy
 from rclpy.node import Node
 
@@ -32,6 +33,8 @@ class RestaurantNavigation(Node):
 
         self.popup = None
         self.countdown_label = None
+        self.busy = False
+        self.returning_to_kitchen = False
 
         # Nav2 action client
         self.nav_client = ActionClient(
@@ -235,6 +238,18 @@ class RestaurantNavigation(Node):
 
         # HOME does not require confirmation
         if location == 'home':
+
+            self.current_step += 1
+            self.navigate_next()
+            return
+        # Returning to kitchen after table confirmation timeout
+        if location == 'kitchen' and self.returning_to_kitchen:
+
+            self.get_logger().info(
+                "Reached KITCHEN. Returning to HOME without confirmation."
+            )
+
+            self.returning_to_kitchen = False
 
             self.current_step += 1
             self.navigate_next()
@@ -455,14 +470,28 @@ class RestaurantNavigation(Node):
                 f"Confirmation timeout at {location}!"
             )
 
-            self.get_logger().warning(
-                "Returning robot to HOME."
-            )
-
             self.gui_queue.put(('close',))
 
-            # Replace remaining sequence with HOME
-            self.sequence = ['home']
+            # Handle timeout based on current location
+            if location == 'kitchen':
+
+                # Scenario 3(a): Kitchen timeout -> HOME
+                self.get_logger().warning(
+                    "Kitchen confirmation timeout. Returning HOME."
+                )
+
+                self.returning_to_kitchen = False
+                self.sequence = ['home']
+
+            else:
+
+                # Scenario 3(b): Table timeout -> KITCHEN -> HOME
+                self.get_logger().warning(
+                    "Table confirmation timeout. Returning to KITCHEN first."
+                )
+
+                self.returning_to_kitchen = True
+                self.sequence = ['kitchen', 'home']
 
             self.current_step = 0
 
