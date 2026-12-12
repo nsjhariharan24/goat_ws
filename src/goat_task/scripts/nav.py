@@ -33,8 +33,23 @@ class RestaurantNavigation(Node):
 
         self.popup = None
         self.countdown_label = None
+        self.popup_cancel_button = None
+
+        # Persistent order-control popup (available during navigation)
+        self.control_popup = None
+        self.control_cancel_button = None
+
         self.busy = False
         self.returning_to_kitchen = False
+
+        # Nav2 cancellation state
+        self.active_goal_handle = None
+        self.active_location = None
+        self.goal_request_pending = False
+        self.cancel_request_event = threading.Event()
+        self.cancel_in_progress = False
+        self.cancel_return_sequence = []
+        self.cancel_returning_to_kitchen = False
 
         # Nav2 action client
         self.nav_client = ActionClient(
@@ -121,6 +136,12 @@ class RestaurantNavigation(Node):
 
         self.current_step = 0
         self.busy = True
+        self.returning_to_kitchen = False
+        self.cancel_request_event.clear()
+        self.cancel_in_progress = False
+
+        # Show Cancel control while the robot is travelling
+        self.gui_queue.put(('show_control',))
 
         self.get_logger().info(
             "Starting food delivery..."
@@ -145,9 +166,16 @@ class RestaurantNavigation(Node):
             )
 
             self.busy = False
+            self.active_goal_handle = None
+            self.active_location = None
+            self.goal_request_pending = False
+            self.gui_queue.put(('close_control',))
             return
 
         location = self.sequence[self.current_step]
+        self.active_location = location
+        self.active_goal_handle = None
+        self.goal_request_pending = True
 
         self.get_logger().info(
             f"Moving to {location}"
@@ -193,6 +221,7 @@ class RestaurantNavigation(Node):
     def goal_response_callback(self, future):
 
         goal_handle = future.result()
+        self.goal_request_pending = False
 
         if not goal_handle.accepted:
 
@@ -201,7 +230,12 @@ class RestaurantNavigation(Node):
             )
 
             self.busy = False
+            self.active_goal_handle = None
+            self.cancel_request_event.clear()
+            self.gui_queue.put(('close_control',))
             return
+
+        self.active_goal_handle = goal_handle
 
         self.get_logger().info(
             "Navigation goal accepted."
@@ -221,6 +255,28 @@ class RestaurantNavigation(Node):
 
         result = future.result()
 
+        # If cancellation was requested, wait for the old goal to finish
+        # before sending the return-to-kitchen/home navigation goal.
+        if self.cancel_in_progress:
+
+            self.get_logger().warning(
+                "Navigation goal stopped. Starting cancellation return route."
+            )
+
+            self.active_goal_handle = None
+            self.goal_request_pending = False
+            self.cancel_in_progress = False
+
+            self.sequence = list(self.cancel_return_sequence)
+            self.returning_to_kitchen = self.cancel_returning_to_kitchen
+            self.current_step = 0
+
+            self.navigate_next()
+            return
+
+        self.active_goal_handle = None
+        self.goal_request_pending = False
+
         if result.status != GoalStatus.STATUS_SUCCEEDED:
 
             self.get_logger().error(
@@ -228,6 +284,8 @@ class RestaurantNavigation(Node):
             )
 
             self.busy = False
+            self.active_location = None
+            self.gui_queue.put(('close_control',))
             return
 
         location = self.sequence[self.current_step]
@@ -242,7 +300,8 @@ class RestaurantNavigation(Node):
             self.current_step += 1
             self.navigate_next()
             return
-        # Returning to kitchen after table confirmation timeout
+
+        # Returning to kitchen after table timeout or cancellation
         if location == 'kitchen' and self.returning_to_kitchen:
 
             self.get_logger().info(
@@ -257,6 +316,7 @@ class RestaurantNavigation(Node):
 
         # Kitchen and customer table require confirmation
         self.show_confirmation(location)
+
 
     # -----------------------------------------
     # 5. REQUEST CONFIRMATION GUI
@@ -299,7 +359,7 @@ class RestaurantNavigation(Node):
         self.popup = tk.Toplevel(self.root)
 
         self.popup.title("French Door Cafe")
-        self.popup.geometry("350x200")
+        self.popup.geometry("350x250")
         self.popup.resizable(False, False)
 
         self.popup.attributes('-topmost', True)
@@ -331,7 +391,20 @@ class RestaurantNavigation(Node):
             command=lambda: self.confirm_task(event, deadline)
         )
 
-        confirm_button.pack(pady=10)
+        confirm_button.pack(pady=8)
+
+        cancel_button = tk.Button(
+            self.popup,
+            text="CANCEL ORDER",
+            font=("Arial", 11, "bold"),
+            bg="red",
+            fg="white",
+            width=15,
+            command=self.request_cancel
+        )
+
+        cancel_button.pack(pady=5)
+        self.popup_cancel_button = cancel_button
 
         # Prevent closing without confirmation
         self.popup.protocol(
@@ -388,6 +461,7 @@ class RestaurantNavigation(Node):
 
             self.popup = None
             self.countdown_label = None
+            self.popup_cancel_button = None
 
     # -----------------------------------------
     # 9. PROCESS GUI QUEUE (MAIN THREAD)
@@ -415,6 +489,14 @@ class RestaurantNavigation(Node):
 
                     self.close_confirmation_popup()
 
+                elif command[0] == 'show_control':
+
+                    self.create_control_popup()
+
+                elif command[0] == 'close_control':
+
+                    self.close_control_popup()
+
         except queue.Empty:
             pass
 
@@ -430,7 +512,162 @@ class RestaurantNavigation(Node):
     # 10. CHECK CONFIRMATION / TIMEOUT
     # -----------------------------------------
 
+    # -----------------------------------------
+    # 9A. PERSISTENT ORDER CONTROL POPUP
+    # -----------------------------------------
+
+    def create_control_popup(self):
+
+        if self.control_popup is not None:
+            return
+
+        self.control_popup = tk.Toplevel(self.root)
+        self.control_popup.title("Restaurant Order Control")
+        self.control_popup.geometry("300x130")
+        self.control_popup.resizable(False, False)
+        self.control_popup.attributes('-topmost', True)
+
+        label = tk.Label(
+            self.control_popup,
+            text="Robot order is in progress",
+            font=("Arial", 12, "bold")
+        )
+        label.pack(pady=12)
+
+        self.control_cancel_button = tk.Button(
+            self.control_popup,
+            text="CANCEL ORDER",
+            font=("Arial", 12, "bold"),
+            bg="red",
+            fg="white",
+            width=18,
+            command=self.request_cancel
+        )
+        self.control_cancel_button.pack(pady=5)
+
+        self.control_popup.protocol(
+            "WM_DELETE_WINDOW",
+            lambda: None
+        )
+        self.control_popup.lift()
+
+    def close_control_popup(self):
+
+        if self.control_popup is not None:
+            self.control_popup.destroy()
+            self.control_popup = None
+            self.control_cancel_button = None
+
+    # -----------------------------------------
+    # 9B. CANCEL BUTTON HANDLER (GUI THREAD)
+    # -----------------------------------------
+
+    def request_cancel(self):
+
+        if not self.busy or self.cancel_in_progress:
+            return
+
+        self.get_logger().info(
+            "Cancel requested by user."
+        )
+
+        # Disable buttons to prevent repeated cancel requests
+        if self.control_cancel_button is not None:
+            self.control_cancel_button.config(state=tk.DISABLED)
+
+        if self.popup_cancel_button is not None:
+            self.popup_cancel_button.config(state=tk.DISABLED)
+
+        self.cancel_request_event.set()
+
+    # -----------------------------------------
+    # 9C. PROCESS NAV2 CANCELLATION (ROS THREAD)
+    # -----------------------------------------
+
+    def process_cancel_request(self):
+
+        if not self.cancel_request_event.is_set():
+            return
+
+        if not self.busy or self.cancel_in_progress:
+            return
+
+        location = self.active_location
+
+        if location is None:
+            return
+
+        # Decide the return route from the destination being approached
+        if location == 'kitchen':
+            self.cancel_return_sequence = ['home']
+            self.cancel_returning_to_kitchen = False
+
+        elif location in ['table1', 'table2', 'table3']:
+            self.cancel_return_sequence = ['kitchen', 'home']
+            self.cancel_returning_to_kitchen = True
+
+        else:
+            self.cancel_return_sequence = ['home']
+            self.cancel_returning_to_kitchen = False
+
+        # Close confirmation popup and stop its timeout processing
+        self.waiting_confirmation = False
+        self.gui_queue.put(('close',))
+
+        # If Nav2 is still processing the goal request, wait until its
+        # response arrives. This timer will check again shortly.
+        if self.goal_request_pending:
+            return
+
+        self.cancel_request_event.clear()
+
+        # Robot is at a confirmation point; there is no active goal to cancel.
+        if self.active_goal_handle is None:
+
+            self.get_logger().warning(
+                f"Order cancelled at {location}. Starting return route."
+            )
+
+            self.sequence = list(self.cancel_return_sequence)
+            self.returning_to_kitchen = self.cancel_returning_to_kitchen
+            self.current_step = 0
+            self.navigate_next()
+            return
+
+        # Robot is travelling: cancel the active Nav2 goal first.
+        self.cancel_in_progress = True
+
+        self.get_logger().warning(
+            f"Cancelling navigation to {location}."
+        )
+
+        cancel_future = self.active_goal_handle.cancel_goal_async()
+        cancel_future.add_done_callback(self.cancel_response_callback)
+
+    def cancel_response_callback(self, future):
+
+        try:
+            response = future.result()
+
+            if response.goals_canceling:
+                self.get_logger().info(
+                    "Nav2 accepted the cancellation request."
+                )
+            else:
+                self.get_logger().warning(
+                    "Nav2 did not accept the cancellation request; "
+                    "waiting for the active goal result."
+                )
+
+        except Exception as exc:
+            self.get_logger().error(
+                f"Cancellation request failed: {exc}"
+            )
+
     def check_confirmation(self):
+
+        # Check Cancel button even while the robot is travelling
+        self.process_cancel_request()
 
         if not self.waiting_confirmation:
             return
