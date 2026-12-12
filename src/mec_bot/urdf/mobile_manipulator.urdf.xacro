@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="mobile_manipulator" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============================================ -->
+  <!-- ARM MOUNTING POSITION PROPERTIES            -->
+  <!-- Customize these offsets to move the arm    -->
+  <!-- ============================================ -->
+  <xacro:property name="arm_mount_x" value="0.0" />
+  <xacro:property name="arm_mount_y" value="0.0" />
+  <xacro:property name="arm_mount_z" value="0.00" />
+  <xacro:property name="arm_mount_roll" value="0.0" />
+  <xacro:property name="arm_mount_pitch" value="0.0" />
+  <xacro:property name="arm_mount_yaw" value="0.0" />
+
+  <!-- 1. Include Mobile Base URDF -->
+  <xacro:include filename="$(find mec_bot)/urdf/mec_bot_optimized.urdf.xacro" />
+
+  <!-- 2. Include Robot Arm URDF -->
+  <xacro:include filename="$(find arm_description)/urdf/arm_description.urdf" />
+
+  <!-- 3. Fixed Joint: Mount Robot Arm Base onto Mobile Robot Top -->
+  <joint name="arm_mount_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="world_frame" />
+    <origin xyz="${arm_mount_x} ${arm_mount_y} ${arm_mount_z}" 
+            rpy="${arm_mount_roll} ${arm_mount_pitch} ${arm_mount_yaw}" />
+  </joint>
+
+</robot>

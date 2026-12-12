@@ -1,0 +1,4 @@
+int32 table_number
+---
+bool accepted
+string message

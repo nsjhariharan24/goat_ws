@@ -1,0 +1,77 @@
+Panels:
+  - Class: rviz_common/Displays
+    Help Height: 78
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /RobotModel1
+        - /Target Shape MarkerArray1
+        - /Traced Path Marker1
+        - /Ejected Paint Spray Stream1
+        - /Painted Surface Layer1
+      Splitter Ratio: 0.5
+  - Class: rviz_common/Views
+    Expanded:
+      - /Current View1
+    Name: Views
+    Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Value: true
+    - Class: rviz_default_plugins/RobotModel
+      Description Topic:
+        Value: /robot_description
+      Name: RobotModel
+      Value: true
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Value: true
+      Show Names: false
+      Show Axes: false
+    - Class: rviz_default_plugins/MarkerArray
+      Marker Topic:
+        Value: /target_shape_marker
+      Name: Target Shape MarkerArray
+      Value: true
+    - Class: rviz_default_plugins/Marker
+      Marker Topic:
+        Value: /traced_end_effector_path
+      Name: Traced Path Marker
+      Value: true
+    - Class: rviz_default_plugins/Marker
+      Marker Topic:
+        Value: /paint_ejection_spray
+      Name: Ejected Paint Spray Stream
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Marker Topic:
+        Value: /painted_surface_trail
+      Name: Painted Surface Layer MarkerArray
+      Value: true
+    - Class: rviz_default_plugins/Marker
+      Marker Topic:
+        Value: /painted_surface_trail_single
+      Name: Painted Surface Layer Single Marker
+      Value: true
+  Global Options:
+    Fixed Frame: odom
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Views:
+    Current View:
+      Class: rviz_default_plugins/Orbit
+      Distance: 2.5
+      Focal Point:
+        X: 0.4
+        Y: 0.0
+        Z: 0.35
+      Name: Current View
+      Pitch: 0.25
+      Yaw: 3.14

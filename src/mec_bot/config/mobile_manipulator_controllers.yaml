@@ -1,0 +1,50 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    switch_timeout: 60.0
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    forward_velocity_controller:
+      type: velocity_controllers/JointGroupVelocityController
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+joint_state_broadcaster:
+  ros__parameters:
+    joints:
+      - FL_wheel_joint
+      - FR_wheel_joint
+      - RL_wheel_joint
+      - RR_wheel_joint
+      - base_joint
+      - shoulder_joint
+      - elbow_joint
+      - wrist_joint
+    interfaces:
+      - position
+      - velocity
+
+forward_velocity_controller:
+  ros__parameters:
+    joints:
+      - FL_wheel_joint
+      - FR_wheel_joint
+      - RR_wheel_joint
+      - RL_wheel_joint
+    interface_name: velocity
+
+arm_controller:
+  ros__parameters:
+    joints:
+      - base_joint
+      - shoulder_joint
+      - elbow_joint
+      - wrist_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity

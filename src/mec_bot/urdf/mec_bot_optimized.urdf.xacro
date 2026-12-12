@@ -1,0 +1,1830 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="mec_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find mec_bot)/urdf/sensors/rplidar_gazebo.xacro"/>
+  <xacro:include filename="$(find mec_bot)/urdf/sensors/imu_gazebo.urdf.xacro"/>
+  <xacro:rplidar_2d parent_link="base_link" frame_id="laser_frame" xyz="0.09 0 0.05" rpy="0 0 0"/>
+  
+ 
+
+  <link name="base_footprint"/>
+  <joint name="base_footprint_joint" type="fixed">
+    <origin xyz="0 0 0.0682" rpy="0 0 0"/>
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+  </joint>
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="0.0022559 -2.2099E-05 -0.0028683"
+        rpy="0 0 0" />
+      <mass
+        value="1.7104" />
+      <inertia
+        ixx="0.0032985"
+        ixy="-3.237E-09"
+        ixz="-0.00010064"
+        iyy="0.010244"
+        iyz="8.1373E-20"
+        izz="0.01315" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mec_bot/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.79216 0.81961 0.93333 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://mec_bot/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="FL_wheel_joint" type="continuous">
+    <origin rpy="0.0 0.0 3.14159274" xyz="0.12005 0.1198 -0.0282"/>
+    <parent link="base_link"/>
+    <child link="FL_wheel_link"/>
+    <limit effort="100" velocity="100"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+  <link name="FL_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/mecanum_wheel/mecanum_wheel.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/STL/mecanum_wheel/mecanum_wheel.stl"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 -0.011 -0.0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.00031" ixy="0" ixz="0" iyy="0.0005" iyz="0" izz="0.00031"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r1_FL_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.57242 0.9995" xyz="0.030398 0 0.02553"/>
+    <parent link="FL_wheel_link"/>
+    <child link="r1_FL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r1_FL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r2_FL_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.7854 1.5708" xyz="0.039696 0 1.792E-05"/>
+    <parent link="FL_wheel_link"/>
+    <child link="r2_FL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r2_FL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r3_FL_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.57244 2.1421" xyz="0.030421 0 -0.025502"/>
+    <parent link="FL_wheel_link"/>
+    <child link="r3_FL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r3_FL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r4_FL_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.12311 2.3485" xyz="0.0069107 0 -0.03909"/>
+    <parent link="FL_wheel_link"/>
+    <child link="r4_FL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r4_FL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r5_FL_roller_joint" type="continuous">
+    <origin rpy="1.5708 -0.36136 2.2845" xyz="-0.019833 0 -0.034387"/>
+    <parent link="FL_wheel_link"/>
+    <child link="r5_FL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r5_FL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r6_FL_roller_joint" type="continuous">
+    <origin rpy="1.5708 -0.72677 1.9004" xyz="-0.037296 0 -0.013593"/>
+    <parent link="FL_wheel_link"/>
+    <child link="r6_FL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r6_FL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r7_FL_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.72678 -1.9003" xyz="-0.037308 0 0.01356"/>
+    <parent link="FL_wheel_link"/>
+    <child link="r7_FL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r7_FL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r8_FL_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.36138 -2.2845" xyz="-0.019863 0 0.034369"/>
+    <parent link="FL_wheel_link"/>
+    <child link="r8_FL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r8_FL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r9_FL_roller_joint" type="continuous">
+    <origin rpy="1.5708 -0.12309 -2.3485" xyz="0.0068759 0 0.039096"/>
+    <parent link="FL_wheel_link"/>
+    <child link="r9_FL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r9_FL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="RR_wheel_joint" type="continuous">
+    <origin rpy="0.0 0.0 0.0" xyz="-0.12007 -0.12055 -0.0282"/>
+    <parent link="base_link"/>
+    <child link="RR_wheel_link"/>
+    <limit effort="100" velocity="100"/>
+    <axis xyz="0 -1 0"/>
+  </joint>
+  <link name="RR_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/mecanum_wheel/mecanum_wheel.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/STL/mecanum_wheel/mecanum_wheel.stl"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 -0.011 -0.0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.00031" ixy="0" ixz="0" iyy="0.0005" iyz="0" izz="0.00031"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r1_RR_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.57242 0.9995" xyz="0.030398 0 0.02553"/>
+    <parent link="RR_wheel_link"/>
+    <child link="r1_RR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r1_RR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r2_RR_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.7854 1.5708" xyz="0.039696 0 1.792E-05"/>
+    <parent link="RR_wheel_link"/>
+    <child link="r2_RR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r2_RR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r3_RR_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.57244 2.1421" xyz="0.030421 0 -0.025502"/>
+    <parent link="RR_wheel_link"/>
+    <child link="r3_RR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r3_RR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r4_RR_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.12311 2.3485" xyz="0.0069107 0 -0.03909"/>
+    <parent link="RR_wheel_link"/>
+    <child link="r4_RR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r4_RR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r5_RR_roller_joint" type="continuous">
+    <origin rpy="1.5708 -0.36136 2.2845" xyz="-0.019833 0 -0.034387"/>
+    <parent link="RR_wheel_link"/>
+    <child link="r5_RR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r5_RR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r6_RR_roller_joint" type="continuous">
+    <origin rpy="1.5708 -0.72677 1.9004" xyz="-0.037296 0 -0.013593"/>
+    <parent link="RR_wheel_link"/>
+    <child link="r6_RR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r6_RR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r7_RR_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.72678 -1.9003" xyz="-0.037308 0 0.01356"/>
+    <parent link="RR_wheel_link"/>
+    <child link="r7_RR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r7_RR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r8_RR_roller_joint" type="continuous">
+    <origin rpy="1.5708 0.36138 -2.2845" xyz="-0.019863 0 0.034369"/>
+    <parent link="RR_wheel_link"/>
+    <child link="r8_RR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r8_RR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r9_RR_roller_joint" type="continuous">
+    <origin rpy="1.5708 -0.12309 -2.3485" xyz="0.0068759 0 0.039096"/>
+    <parent link="RR_wheel_link"/>
+    <child link="r9_RR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r9_RR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="FR_wheel_joint" type="continuous">
+    <origin rpy="0.0 0.0 0.0" xyz="0.11993 -0.12055 -0.0282"/>
+    <parent link="base_link"/>
+    <child link="FR_wheel_link"/>
+    <limit effort="100" velocity="100"/>
+    <axis xyz="0 -1 0"/>
+  </joint>
+  <link name="FR_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/mecanum_wheel2/mecanum_wheel2.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/STL/mecanum_wheel2/mecanum_wheel2.stl"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 -0.011 -0.0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.00031" ixy="0" ixz="0" iyy="0.0005" iyz="0" izz="0.00031"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r1_FR_roller_joint" type="continuous">
+    <origin rpy="-0.212272309 0.1231104 -2.34853886" xyz="0.0069036 0 -0.039091"/>
+    <parent link="FR_wheel_link"/>
+    <child link="r1_FR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r1_FR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r2_FR_roller_joint" type="continuous">
+    <origin rpy="-0.41909197 -0.361355894 -2.2845256" xyz="-0.0198388697 0 -0.03438304"/>
+    <parent link="FR_wheel_link"/>
+    <child link="r2_FR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r2_FR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r3_FR_roller_joint" type="continuous">
+    <origin rpy="2.10178546 -0.726769503 -1.90035896" xyz="-0.0372985269 0 -0.0135867073"/>
+    <parent link="FR_wheel_link"/>
+    <child link="r3_FR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r3_FR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r4_FR_roller_joint" type="continuous">
+    <origin rpy="-0.770626072 -0.726780605 -1.24126255" xyz="-0.0373058152 0 0.0135670956"/>
+    <parent link="FR_wheel_link"/>
+    <child link="r4_FR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r4_FR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r5_FR_roller_joint" type="continuous">
+    <origin rpy="1.42980046 -0.361378353 -0.857076848" xyz="-0.01984017 0 0.03438270"/>
+    <parent link="FR_wheel_link"/>
+    <child link="r5_FR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r5_FR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r6_FR_roller_joint" type="continuous">
+    <origin rpy="1.02026174 0.123086422 -0.793050768" xyz="0.00690228152 0 0.0390918047"/>
+    <parent link="FR_wheel_link"/>
+    <child link="r6_FR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r6_FR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r7_FR_roller_joint" type="continuous">
+    <origin rpy="1.1656610 0.57241947 -0.999498750" xyz="0.0304151312 0 0.0255094163"/>
+    <parent link="FR_wheel_link"/>
+    <child link="r7_FR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r7_FR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r8_FR_roller_joint" type="continuous">
+    <origin rpy="1.15053142 0.785398163 -1.57077917" xyz="0.0396963732 0 1.06497631E-05"/>
+    <parent link="FR_wheel_link"/>
+    <child link="r8_FR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r8_FR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r9_FR_roller_joint" type="continuous">
+    <origin rpy="1.10353994 0.572438022 -2.14207530" xyz="0.0304159190 0 -0.025508064"/>
+    <parent link="FR_wheel_link"/>
+    <child link="r9_FR_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r9_FR_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="RL_wheel_joint" type="continuous">
+    <origin rpy="0.0 0.0 3.14159274" xyz="-0.11993 0.12055 -0.0282"/>
+    <parent link="base_link"/>
+    <child link="RL_wheel_link"/>
+    <limit effort="100" velocity="100"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+  <link name="RL_wheel_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/mecanum_wheel2/mecanum_wheel2.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/STL/mecanum_wheel2/mecanum_wheel2.stl"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 -0.011 -0.0"/>
+      <mass value="0.25"/>
+      <inertia ixx="0.00031" ixy="0" ixz="0" iyy="0.0005" iyz="0" izz="0.00031"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r1_RL_roller_joint" type="continuous">
+    <origin rpy="-0.212272309 0.1231104 -2.34853886" xyz="0.0069036 0 -0.039091"/>
+    <parent link="RL_wheel_link"/>
+    <child link="r1_RL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r1_RL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r2_RL_roller_joint" type="continuous">
+    <origin rpy="-0.41909197 -0.361355894 -2.2845256" xyz="-0.0198388697 0 -0.03438304"/>
+    <parent link="RL_wheel_link"/>
+    <child link="r2_RL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r2_RL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r3_RL_roller_joint" type="continuous">
+    <origin rpy="2.10178546 -0.726769503 -1.90035896" xyz="-0.0372985269 0 -0.0135867073"/>
+    <parent link="RL_wheel_link"/>
+    <child link="r3_RL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r3_RL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r4_RL_roller_joint" type="continuous">
+    <origin rpy="-0.770626072 -0.726780605 -1.24126255" xyz="-0.0373058152 0 0.0135670956"/>
+    <parent link="RL_wheel_link"/>
+    <child link="r4_RL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r4_RL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r5_RL_roller_joint" type="continuous">
+    <origin rpy="1.42980046 -0.361378353 -0.857076848" xyz="-0.01984017 0 0.03438270"/>
+    <parent link="RL_wheel_link"/>
+    <child link="r5_RL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r5_RL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r6_RL_roller_joint" type="continuous">
+    <origin rpy="1.02026174 0.123086422 -0.793050768" xyz="0.00690228152 0 0.0390918047"/>
+    <parent link="RL_wheel_link"/>
+    <child link="r6_RL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r6_RL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r7_RL_roller_joint" type="continuous">
+    <origin rpy="1.1656610 0.57241947 -0.999498750" xyz="0.0304151312 0 0.0255094163"/>
+    <parent link="RL_wheel_link"/>
+    <child link="r7_RL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r7_RL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r8_RL_roller_joint" type="continuous">
+    <origin rpy="1.15053142 0.785398163 -1.57077917" xyz="0.0396963732 0 1.06497631E-05"/>
+    <parent link="RL_wheel_link"/>
+    <child link="r8_RL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r8_RL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+  <joint name="r9_RL_roller_joint" type="continuous">
+    <origin rpy="1.10353994 0.572438022 -2.14207530" xyz="0.0304159190 0 -0.025508064"/>
+    <parent link="RL_wheel_link"/>
+    <child link="r9_RL_roller_link"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+  <link name="r9_RL_roller_link">
+    <visual>
+      <geometry>
+        <mesh filename="package://mec_bot/meshes/DAE/roller/roller.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.000476 -0.000002 -0.000000" rpy="0.000000 1.570796 0.000000"/>
+      <geometry>
+        <cylinder radius="0.010325" length="0.06"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0"/>
+      <mass value="0.009"/>
+      <inertia ixx="0.000001257" ixy="0" ixz="0" iyy="0.000000342" iyz="0" izz="0.000001257"/>
+    </inertial>
+    <surface>
+      <friction>
+        <ode>
+          <mu1>1.2</mu1>
+          <mu2>1.2</mu2>
+          <kp>1e15</kp>
+          <kd>1e13</kd>
+        </ode>
+      </friction>
+      <bounce>
+        <restitution_coefficient>0.01</restitution_coefficient>
+        <threshold>0</threshold>
+      </bounce>
+      <contact>
+        <ode>
+          <max_vel>10</max_vel>
+        </ode>
+      </contact>
+    </surface>
+  </link>
+
+
+
+
+
+    <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="FL_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="FR_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="RL_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="RR_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgz_ros2_control-system.so"
+            name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find mec_bot)/config/mobile_manipulator_controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <gazebo>
+    <plugin filename="libignition-gazebo-odometry-publisher-system.so"
+            name="ignition::gazebo::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <odom_topic>/odom</odom_topic>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <dimensions>3</dimensions>
+    </plugin>
+  </gazebo>
+
+</robot>
+
