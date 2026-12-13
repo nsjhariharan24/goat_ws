@@ -38,6 +38,12 @@ class RestaurantNavigation(Node):
         # Persistent order-control popup (available during navigation)
         self.control_popup = None
         self.control_cancel_button = None
+        self.table_cancel_buttons = {}
+        self.table_cancel_queue = queue.Queue()
+
+        self.ordered_tables = []
+        self.cancelled_tables = set()
+        self.table_cancel_in_progress = None
 
         self.busy = False
         self.returning_to_kitchen = False
@@ -133,6 +139,10 @@ class RestaurantNavigation(Node):
             )
             return
 
+        self.ordered_tables = list(tables)
+        self.cancelled_tables.clear()
+        self.table_cancel_in_progress = None
+
         self.get_logger().info(
             f"New order received for: {', '.join(tables)}"
         )
@@ -161,6 +171,20 @@ class RestaurantNavigation(Node):
     # -----------------------------------------
 
     def navigate_next(self):
+
+        # Skip any table whose delivery was cancelled before reaching it.
+        while self.current_step < len(self.sequence):
+            next_location = self.sequence[self.current_step]
+            if (
+                next_location in self.ordered_tables
+                and next_location in self.cancelled_tables
+            ):
+                self.get_logger().info(
+                    f"Skipping {next_location}: its order was cancelled."
+                )
+                self.current_step += 1
+            else:
+                break
 
         if self.current_step >= len(self.sequence):
 
@@ -262,7 +286,29 @@ class RestaurantNavigation(Node):
 
         result = future.result()
 
-        # If cancellation was requested, wait for the old goal to finish
+        # A table-specific cancellation skips only that table and continues
+        # with the remaining destinations.
+        if self.table_cancel_in_progress is not None:
+            cancelled_table = self.table_cancel_in_progress
+            self.table_cancel_in_progress = None
+            self.active_goal_handle = None
+            self.goal_request_pending = False
+            self.waiting_confirmation = False
+            self.gui_queue.put(('close',))
+
+            if (
+                self.current_step < len(self.sequence)
+                and self.sequence[self.current_step] == cancelled_table
+            ):
+                self.current_step += 1
+
+            self.get_logger().warning(
+                f"{cancelled_table} delivery cancelled. Continuing to the next table."
+            )
+            self.navigate_next()
+            return
+
+        # If whole-order cancellation was requested, wait for the old goal to finish
         # before sending the return-to-kitchen/home navigation goal.
         if self.cancel_in_progress:
 
@@ -530,27 +576,44 @@ class RestaurantNavigation(Node):
 
         self.control_popup = tk.Toplevel(self.root)
         self.control_popup.title("Restaurant Order Control")
-        self.control_popup.geometry("300x130")
+        self.control_popup.geometry("340x300")
         self.control_popup.resizable(False, False)
         self.control_popup.attributes('-topmost', True)
 
         label = tk.Label(
             self.control_popup,
-            text="Robot order is in progress",
+            text="Cancel an individual table order",
             font=("Arial", 12, "bold")
         )
-        label.pack(pady=12)
+        label.pack(pady=10)
+
+        self.table_cancel_buttons = {}
+        for table_number in (1, 2, 3):
+            table_name = f"table{table_number}"
+            button = tk.Button(
+                self.control_popup,
+                text=f"CANCEL TABLE {table_number}",
+                font=("Arial", 10, "bold"),
+                bg="orange",
+                fg="black",
+                width=22,
+                command=lambda selected=table_name: self.request_table_cancel(selected)
+            )
+            if table_name not in self.ordered_tables:
+                button.config(state=tk.DISABLED, text=f"TABLE {table_number} NOT ORDERED")
+            button.pack(pady=3)
+            self.table_cancel_buttons[table_name] = button
 
         self.control_cancel_button = tk.Button(
             self.control_popup,
-            text="CANCEL ORDER",
-            font=("Arial", 12, "bold"),
+            text="CANCEL ENTIRE ORDER",
+            font=("Arial", 10, "bold"),
             bg="red",
             fg="white",
-            width=18,
+            width=22,
             command=self.request_cancel
         )
-        self.control_cancel_button.pack(pady=5)
+        self.control_cancel_button.pack(pady=10)
 
         self.control_popup.protocol(
             "WM_DELETE_WINDOW",
@@ -564,6 +627,7 @@ class RestaurantNavigation(Node):
             self.control_popup.destroy()
             self.control_popup = None
             self.control_cancel_button = None
+            self.table_cancel_buttons = {}
 
     # -----------------------------------------
     # 9B. CANCEL BUTTON HANDLER (GUI THREAD)
@@ -590,6 +654,82 @@ class RestaurantNavigation(Node):
     # -----------------------------------------
     # 9C. PROCESS NAV2 CANCELLATION (ROS THREAD)
     # -----------------------------------------
+
+    def request_table_cancel(self, table):
+
+        # Called by Tkinter. Queue the request for the ROS timer thread.
+        if not self.busy:
+            return
+
+        button = self.table_cancel_buttons.get(table)
+        if button is not None:
+            button.config(state=tk.DISABLED, text=f"TABLE {table[-1]} CANCELLED")
+
+        self.table_cancel_queue.put(table)
+
+    def process_table_cancel_requests(self):
+
+        # First collect table-specific requests from the Tkinter thread.
+        while True:
+            try:
+                table = self.table_cancel_queue.get_nowait()
+            except queue.Empty:
+                break
+
+            if table not in self.ordered_tables:
+                self.get_logger().warning(
+                    f"{table} is not part of the current order."
+                )
+                continue
+
+            if table in self.cancelled_tables:
+                continue
+
+            table_index = self.sequence.index(table) if table in self.sequence else -1
+            if table_index < self.current_step:
+                self.get_logger().warning(
+                    f"{table} has already been processed; cancellation ignored."
+                )
+                continue
+
+            self.cancelled_tables.add(table)
+            self.get_logger().warning(
+                f"Cancellation requested for {table}."
+            )
+
+        # Handle a cancellation even if its Nav2 goal response arrived after
+        # the GUI request. This check runs on every ROS timer tick.
+        table = self.active_location
+        if table not in self.cancelled_tables or self.table_cancel_in_progress is not None:
+            return
+
+        if table not in self.ordered_tables:
+            return
+
+        # The goal request has been sent but Nav2 has not replied yet.
+        if self.goal_request_pending:
+            return
+
+        # The robot is currently travelling to the cancelled table.
+        if self.active_goal_handle is not None:
+            self.table_cancel_in_progress = table
+            cancel_future = self.active_goal_handle.cancel_goal_async()
+            cancel_future.add_done_callback(self.cancel_response_callback)
+            self.get_logger().warning(
+                f"Stopping navigation to cancelled {table}."
+            )
+            return
+
+        # The robot has arrived and is waiting for confirmation, or is between
+        # the navigation result and confirmation popup. Skip this table.
+        if self.current_step < len(self.sequence) and self.sequence[self.current_step] == table:
+            self.waiting_confirmation = False
+            self.gui_queue.put(('close',))
+            self.current_step += 1
+            self.get_logger().info(
+                f"Skipping cancelled {table}; continuing to the next destination."
+            )
+            self.navigate_next()
 
     def process_cancel_request(self):
 
@@ -673,7 +813,9 @@ class RestaurantNavigation(Node):
 
     def check_confirmation(self):
 
-        # Check Cancel button even while the robot is travelling
+        # Process per-table cancellation and whole-order cancellation
+        # even while the robot is travelling.
+        self.process_table_cancel_requests()
         self.process_cancel_request()
 
         if not self.waiting_confirmation:
