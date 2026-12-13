@@ -73,6 +73,10 @@ class RestaurantNavigation(Node):
 
             'kitchen': (1.50, 1.50, 0.7854),
 
+            # Same physical waypoint, used for the final kitchen return
+            # so it does not trigger the initial kitchen confirmation.
+            'return_kitchen': (1.50, 1.50, 0.7854),
+
             'table1': (-1.50, -1.50, -2.3562),
 
             'table2': (1.50, -1.50, -0.7854),
@@ -133,9 +137,9 @@ class RestaurantNavigation(Node):
             f"New order received for: {', '.join(tables)}"
         )
 
-        # Visit the kitchen once, deliver to each selected table in
-        # the order received, and return home after the final delivery.
-        self.sequence = ['kitchen'] + tables + ['home']
+        # Visit the kitchen, deliver to each selected table in the order
+        # received, then return to the kitchen before going home.
+        self.sequence = ['kitchen'] + tables + ['return_kitchen', 'home']
 
         self.current_step = 0
         self.busy = True
@@ -297,8 +301,8 @@ class RestaurantNavigation(Node):
             f"Successfully reached {location}"
         )
 
-        # HOME does not require confirmation
-        if location == 'home':
+        # HOME and the final kitchen return do not require confirmation.
+        if location in ['home', 'return_kitchen']:
 
             self.current_step += 1
             self.navigate_next()
@@ -712,28 +716,27 @@ class RestaurantNavigation(Node):
 
             self.gui_queue.put(('close',))
 
-            # Handle timeout based on current location
+            # If the kitchen is not confirmed, preserve the existing
+            # behaviour and return directly HOME.
             if location == 'kitchen':
 
-                # Scenario 3(a): Kitchen timeout -> HOME
                 self.get_logger().warning(
                     "Kitchen confirmation timeout. Returning HOME."
                 )
 
                 self.returning_to_kitchen = False
                 self.sequence = ['home']
+                self.current_step = 0
 
             else:
-
-                # Scenario 3(b): Table timeout -> KITCHEN -> HOME
+                # A table timeout skips only that table. Continue with the
+                # remaining selected tables; the route already ends with
+                # return_kitchen -> home.
                 self.get_logger().warning(
-                    "Table confirmation timeout. Returning to KITCHEN first."
+                    f"No confirmation at {location}. Skipping this table and continuing."
                 )
 
-                self.returning_to_kitchen = True
-                self.sequence = ['kitchen', 'home']
-
-            self.current_step = 0
+                self.current_step += 1
 
             self.navigate_next()
 
