@@ -112,27 +112,30 @@ class RestaurantNavigation(Node):
             )
             return
 
-        table = msg.data
+        # Accept one or more tables, for example:
+        # "table1" or "table1,table3"
+        tables = [table.strip().lower() for table in msg.data.split(',')]
 
-        if table not in [
-            'table1',
-            'table2',
-            'table3'
-        ]:
+        valid_tables = {'table1', 'table2', 'table3'}
+
+        if (
+            not tables
+            or any(table not in valid_tables for table in tables)
+            or len(tables) != len(set(tables))
+        ):
             self.get_logger().error(
-                "Invalid table order"
+                "Invalid table order. Use table1, table2, and/or table3 "
+                "separated by commas, without duplicates."
             )
             return
 
         self.get_logger().info(
-            f"New order received for {table}"
+            f"New order received for: {', '.join(tables)}"
         )
 
-        self.sequence = [
-            'kitchen',
-            table,
-            'home'
-        ]
+        # Visit the kitchen once, deliver to each selected table in
+        # the order received, and return home after the final delivery.
+        self.sequence = ['kitchen'] + tables + ['home']
 
         self.current_step = 0
         self.busy = True
