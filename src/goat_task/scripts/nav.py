@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 from launch.actions import reset_launch_configurations
