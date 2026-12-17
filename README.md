@@ -8,7 +8,19 @@ The robot autonomously navigates between the kitchen and three customer tables t
 
 The objective is to demonstrate an autonomous mobile robot capable of handling multiple table orders, navigating through the restaurant environment, and returning to its home position after completing its tasks.
 
-## 2. Task Description
+## 2. Simulation Demonstration
+
+### Robot Simulation
+
+The following GIF demonstrates the autonomous robot navigating through the restaurant environment and executing its food delivery workflow.
+
+![Autonomous Butler Robot Simulation](media/goat_simulation.gif)
+
+**Full Simulation Video:** [Watch Goat Robot Simulation](media/goat_simulation.webm)
+
+---
+
+## 3. Task Description
 
 Develop an autonomous restaurant delivery robot with:
 
@@ -20,7 +32,7 @@ Develop an autonomous restaurant delivery robot with:
 - Confirmation-based delivery management.
 - Individual table cancellation during navigation.
 
-## 3. Robot Workflow
+## 4. Robot Workflow
 
 ### Normal Delivery Workflow
 
@@ -56,7 +68,7 @@ For example:
 - If a particular table is cancelled, the robot skips that destination and continues delivering to the remaining tables.
 - After the final selected table, the robot returns to the Kitchen and then Home.
 
-## 4. Technologies Used
+## 5. Technologies Used
 
 - **ROS 2 Humble** – Robot communication and application framework.
 - **Ignition Gazebo** – Robot and restaurant environment simulation.
@@ -65,7 +77,7 @@ For example:
 - **Python** – Order processing and navigation logic.
 - **Tkinter** – Graphical user interface for confirmation and order cancellation.
 
-## 5. How to Run the Project
+## 6. How to Run the Project
 
 ### Prerequisites
 
@@ -112,7 +124,7 @@ ros2 run goat_task nav.py
 
 The robot receives the order and starts executing the navigation sequence.
 
-## 6. Project Objective
+## 7. Project Objective
 
 To develop and simulate an autonomous mobile robot that can perform restaurant food delivery tasks using ROS 2, Nav2, and Ignition Gazebo, with multiple-table order handling and interactive delivery management.
 
